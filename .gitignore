@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Archives & local temp files
+*.rar
+*.zip
+*.7z
+*.tmp
+*.log
+.env
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

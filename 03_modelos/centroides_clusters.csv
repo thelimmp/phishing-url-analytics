@@ -1,0 +1,5 @@
+cluster_id,cluster_nombre,DomainLength,NoOfSubDomain,LetterRatioInURL,DegitRatioInURL,SpacialCharRatioInURL,CharContinuationRate,TLDLegitimateProb,URLCharProb,N_URLs,Porcentaje_Total (%),Tasa_Phishing_Real (%)
+0,C0: Dominios estándar de alta reputación,19.8087,0.9515,0.516,0.0044,0.0441,0.9678,0.5216,0.0612,3837,38.37,23.01
+1,C1: Dominios con TLD alternativo / baja frecuencia,17.4319,1.1485,0.4665,0.0047,0.0579,0.9123,0.0283,0.0566,3501,35.01,27.34
+2,C2: URLs de alta complejidad y símbolos,31.3537,1.5997,0.6431,0.0411,0.0971,0.5294,0.1943,0.0515,1886,18.86,89.55
+3,C3: URLs críticas (dígitos/ofuscación extrema),24.5193,1.1598,0.4422,0.2258,0.0994,0.7023,0.203,0.0346,776,7.76,96.91

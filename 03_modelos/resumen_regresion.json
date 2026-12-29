@@ -1,0 +1,53 @@
+{
+  "target": "SpacialCharRatioInURL",
+  "r2": 0.6262,
+  "r2_adj": 0.626,
+  "f_stat": 2391.41,
+  "f_pvalue": 0.0,
+  "rmse": 0.01985,
+  "max_vif": 2.526,
+  "coeficientes": [
+    {
+      "Variable": "DomainLength",
+      "Coeficiente": -0.00162,
+      "p_valor": 0.0,
+      "VIF": 2.526
+    },
+    {
+      "Variable": "NoOfSubDomain",
+      "Coeficiente": 0.00371,
+      "p_valor": 1.1608075462487195e-17,
+      "VIF": 1.688
+    },
+    {
+      "Variable": "DegitRatioInURL",
+      "Coeficiente": 0.107385,
+      "p_valor": 5.050586975176744e-212,
+      "VIF": 1.417
+    },
+    {
+      "Variable": "LetterRatioInURL",
+      "Coeficiente": 0.036531,
+      "p_valor": 1.296474374983803e-57,
+      "VIF": 1.951
+    },
+    {
+      "Variable": "CharContinuationRate",
+      "Coeficiente": -0.12049,
+      "p_valor": 0.0,
+      "VIF": 1.953
+    },
+    {
+      "Variable": "HasObfuscation",
+      "Coeficiente": 0.039432,
+      "p_valor": 4.714593864509187e-22,
+      "VIF": 1.008
+    },
+    {
+      "Variable": "HasHiddenFields",
+      "Coeficiente": -0.003222,
+      "p_valor": 5.4286669382805686e-14,
+      "VIF": 1.091
+    }
+  ]
+}
