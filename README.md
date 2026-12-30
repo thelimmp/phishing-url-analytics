@@ -5,54 +5,44 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-1.8.0-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-10B981?style=flat-square)
 
-End-to-end **Phishing URL Detection & Probabilistic Risk Analytics** platform built on a stratified 10,000-URL sample of the **PhiUSIIL Phishing URL Dataset** (UCI ML Repository ID `967`). It combines exploratory statistics, OLS regression with VIF diagnostics, K-Means clustering, leak-free supervised Machine Learning, Bayesian Likelihood Ratios (`LR+ / LR−`), an interactive **Streamlit** dashboard (with **batch CSV/URL scoring**), and a **CLI**.
+Plataforma integral de **detección y evaluación probabilística de riesgo de URLs phishing** construida sobre una muestra estratificada de **10,000 URLs** del dataset oficial **PhiUSIIL (UCI ML Repository ID `967`)**. Combina estadística aplicada, regresión OLS con diagnóstico VIF, clustering K-Medias (`K=4`), modelos supervisados sin fuga de información (*data leakage*), razones de verosimilitud bayesianas (`LR+ / LR−`), escáner en vivo explicable, **evaluación por lote (CSV)** y CLI.
 
-**Author:** Andersson C. ([@thelimmp](https://github.com/thelimmp)) · Systems Engineering, UNA Puno, Peru
+## Características principales
 
----
+- **Escáner en vivo como pantalla principal:** medidor tipo velocímetro, 4 escenarios demo en 1 clic, guía visual de 3 pasos y bloque **"¿Por qué obtuvo este puntaje?"** con señales de riesgo vs. señales legítimas.
+- **Evaluación por lote (Batch / CSV):** pega múltiples URLs o sube un `.csv` para clasificar hasta 1,000 enlaces bajo la política SOC de 3 zonas y descargar el reporte.
+- **Auditoría anti-*data leakage*:** excluye explícitamente `URLSimilarityIndex`, `URLLength` redundante junto a `DomainLength` e `IsHTTPS` (verificado automáticamente en `pytest`).
+- **Base estadística y no supervisada:** correlación de Spearman, regresión múltiple OLS (`R² = 0.6262`, `VIF máx = 2.526 < 5`) y K-Medias (`K=4`) que aísla perfiles de riesgo sin etiquetas.
+- **Modo oscuro / claro y CLI:** interfaz moderna en Streamlit con interruptor de tema y script `python -m src.cli` con salida tabular o JSON.
 
-## Key Features
+## Resultados y métricas (`n = 2,500` prueba)
 
-- **Anti-Leakage Audit:** Explicitly excludes `URLSimilarityIndex`, redundant `URLLength` paired with `DomainLength`, and biased `IsHTTPS` from ML training (`tests/` enforces this automatically).
-- **Statistical & Unsupervised Foundation:** Spearman correlation, OLS multiple regression ($R^2 = 0.6262$, max $\text{VIF} = 2.526 < 5$), and Z-score K-Means ($K=4$) isolating high-risk URL clusters without labels.
-- **Supervised Pipeline & Bayesian Risk Lab:** Random Forest, Logistic Regression, and Decision Tree compared against a dummy baseline with interactive threshold tuning, confusion matrix, `LR+` / `LR−`, and pre-test → post-test risk updates.
-- **Real-Time & Batch Scoring:** Single-URL risk gauge plus **Batch URL / CSV evaluation** inside the Streamlit dashboard and via `python -m src.cli`.
-- **Reproducible & Tested:** Colab notebook, serialized `Pipeline` bundles, `pytest` suite, Dockerfile/Compose, and GitHub Actions CI.
-
----
-
-## Model Benchmark (Test Set, `n = 2,500`)
-
-| Model | CV ROC-AUC (5-Fold) | Test ROC-AUC | Accuracy | Sensitivity | Specificity | Precision (VPP) | `LR+` | `LR−` |
+| Modelo | CV ROC-AUC (5-Fold) | ROC-AUC (Test) | Accuracy | Sensibilidad | Especificidad | Precisión (VPP) | `LR+` | `LR−` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Baseline (Dummy) | 0.5000 | 0.5000 | 57.20% | 0.00% | 100.00% | 0.00% | — | 1.0000 |
-| Decision Tree | 0.9633 | 0.9616 | 87.00% | 96.07% | 80.21% | 78.41% | 4.85 | 0.0489 |
-| Logistic Regression | 0.9824 | 0.9802 | 92.04% | 90.47% | 93.22% | 90.89% | 13.34 | 0.1023 |
-| **Random Forest (Winner)** | **0.9901** | **0.9887** | **93.36%** | **89.25%** | **96.43%** | **94.93%** | **25.03** | **0.1115** |
+| Baseline (Dummy) | 0.5000 | 0.5000 | 57.20 % | 0.00 % | 100.00 % | 0.00 % | — | 1.0000 |
+| Árbol de Decisión | 0.9633 | 0.9616 | 87.00 % | 96.07 % | 80.21 % | 78.41 % | 4.85 | 0.0489 |
+| Regresión Logística | 0.9824 | 0.9802 | 92.04 % | 90.47 % | 93.22 % | 90.89 % | 13.34 | 0.1023 |
+| **Random Forest (Ganador)** | **0.9901** | **0.9887** | **93.36 %** | **89.25 %** | **96.43 %** | **94.93 %** | **25.03** | **0.1115** |
 
-### Recommended 3-Zone SOC Policy (Random Forest)
+### Política operativa SOC en 3 zonas (Random Forest)
 
-| Zone | Probability Range | Operational Action | Evidence |
+| Zona | Rango de probabilidad | Acción recomendada | Evidencia estadística |
 | :--- | :---: | :--- | :--- |
-| 🔴 **Red** | `p ≥ 0.70` | Auto-block at firewall/proxy & log SOC incident | VPP **98.94%**, `LR+ = 124.88` (9 FP / 2,500 URLs) |
-| 🟡 **Amber** | `0.45 ≤ p < 0.70` | Quarantine / interstitial warning & analyst triage | Sens. **97.10%**, `LR+ = 14.03`, `LR− = 0.0311` |
-| 🟢 **Green** | `p < 0.45` | Allow traffic under routine monitoring | VPN **97.72%**, residual risk **2.28%** |
+| 🔴 **Roja** | `p ≥ 0.70` | Bloqueo automático y registro de incidente | VPP **98.94 %**, `LR+ = 124.88` (9 FP / 2,500 URLs) |
+| 🟡 **Ámbar** | `0.45 ≤ p < 0.70` | Cuarentena / advertencia intersticial | Sens. **97.10 %**, `LR+ = 14.03`, `LR− = 0.0311` |
+| 🟢 **Verde** | `p < 0.45` | Tráfico permitido bajo monitoreo rutinario | VPN **97.72 %**, riesgo residual **2.28 %** |
 
----
+### Gráficas destacadas
 
-## Visual Highlights
-
-| ROC & Confusion Matrix | Threshold & Likelihood Ratios (`LR+/LR−`) | K-Means Cluster Risk Profiles |
+| Curvas ROC y Matriz de Confusión | Umbrales y `LR+ / LR−` | Perfiles de Clúster K-Medias |
 | :---: | :---: | :---: |
-| ![ROC and CM](05_figuras/08_evaluacion_modelos_roc_cm.png) | ![Thresholds and LR](05_figuras/09_umbrales_lr_riesgo.png) | ![Cluster Profiles](05_figuras/07_perfiles_cluster_riesgo.png) |
+| ![ROC y Matriz](05_figuras/08_evaluacion_modelos_roc_cm.png) | ![Umbrales y LR](05_figuras/09_umbrales_lr_riesgo.png) | ![Perfiles Clúster](05_figuras/07_perfiles_cluster_riesgo.png) |
 
----
+## Inicio rápido
 
-## Quick Start
-
-### 1. Local Setup (Python / Streamlit)
+### Opción 1 — Dashboard local (Streamlit)
 
 ```bash
 git clone https://github.com/thelimmp/phishing-url-analytics.git
@@ -61,72 +51,50 @@ pip install -r requirements.txt
 streamlit run 04_dashboard/app.py
 ```
 
-Open `http://localhost:8501` in your browser.
+Abre `http://localhost:8501`. *(Compatible con despliegue directo en **Streamlit Community Cloud** usando `04_dashboard/app.py`.)*
 
-### 2. CLI Usage (Single, Multiple, or Batch CSV)
+### Opción 2 — Uso por CLI (individual, múltiple o CSV)
 
 ```bash
-# Score URLs directly
 python -m src.cli https://www.unap.edu.pe "http://secure-bcp-pe.verify-account9481.xyz/login?id=221"
-
-# JSON output
 python -m src.cli https://www.unap.edu.pe --json
-
-# Batch-score a CSV file and export report
-python -m src.cli --csv urls.csv --column URL --threshold 0.45 --out results.csv
+python -m src.cli --csv urls.csv --column URL --threshold 0.45 --out reporte.csv
 ```
 
-### 3. Docker Compose
+### Opción 3 — Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-### 4. Tests
+## Pruebas y CI
 
 ```bash
 pytest -v
 ```
 
-### 5. Deploy on Streamlit Community Cloud
+Ejecuta **16 pruebas `pytest`** (extracción léxica, métricas `LR+/LR−`, zonas SOC, integridad de datos, guardia anti-*data leakage*, explicador de señales, batch scoring, CLI y compilación del dashboard). GitHub Actions (`.github/workflows/ci.yml`) corre la suite, un smoke test CLI JSON y valida `docker compose config --quiet`.
 
-Select this repository on [share.streamlit.io](https://share.streamlit.io), branch `main`, main file `04_dashboard/app.py`.
-
----
-
-## Repository Structure
+## Estructura del proyecto
 
 ```text
 phishing-url-analytics/
-├── .github/workflows/ci.yml        # GitHub Actions CI (pytest + CLI + Compose check)
-├── .streamlit/config.toml          # Unified Streamlit theme configuration
-├── 01_datos/
-│   ├── diccionario_datos.md        # Variable dictionary & data-leakage audit
-│   ├── generar_muestra_uci.py      # Reproducible stratified sampler (UCI ID 967)
-│   ├── raw/phiusiil_sample_10k.csv # 10,000-URL reproducible sample
-│   └── processed/                  # Analytical dataset & test predictions (n=2,500)
-├── 02_notebooks/                   # Full executed Google Colab notebook
-├── 03_modelos/                     # Serialized pipelines (.joblib), metrics & CSV tables
-├── 04_dashboard/app.py             # 5-section interactive Streamlit dashboard + batch tab
-├── 05_figuras/                     # High-resolution analytical figures
-├── src/
-│   ├── analytics.py                # Feature extraction, Bayesian metrics, SOC & batch engine
-│   └── cli.py                      # Command-line URL / CSV scorer
-├── tests/                          # pytest suite (features, LR+/LR-, anti-leakage, CLI)
+├── .github/workflows/ci.yml        # CI (pytest + CLI JSON + Compose)
+├── .streamlit/config.toml          # Configuración de tema Streamlit
+├── 01_datos/                       # Diccionario, script UCI ID 967 y muestra 10k
+├── 02_notebooks/                   # Notebook completo reproducible (Colab)
+├── 03_modelos/                     # Pipelines .joblib, métricas y tablas CSV
+├── 04_dashboard/app.py             # Dashboard Streamlit (5 vistas, oscuro/claro)
+├── 05_figuras/                     # Gráficas analíticas en alta resolución
+├── src/                            # analytics.py (motor + explicador) y cli.py
+├── tests/                          # 16 pruebas pytest
 ├── Dockerfile
 ├── docker-compose.yml
 ├── LICENSE
-└── requirements.txt
+└── README.md
 ```
 
----
+## Autor y Licencia
 
-## Resumen en Español
-
-Plataforma integral de **detección y evaluación probabilística de riesgo de URLs phishing** desarrollada sobre una muestra estratificada de 10,000 URLs del dataset oficial **PhiUSIIL (UCI ID 967)**. Incluye auditoría anti-*data leakage*, regresión lineal múltiple (OLS + VIF), clustering K-Medias ($K=4$), comparación de modelos supervisados (Random Forest ganador con **ROC-AUC = 0.9887**), laboratorio bayesiano `LR+ / LR−`, política operativa SOC de 3 zonas, evaluador en vivo y **evaluación por lote (CSV / múltiples URLs)** tanto en Streamlit como por CLI, con pruebas `pytest`, Docker y CI.
-
----
-
-## License
-
-Released under the [MIT License](LICENSE). Dataset credit: Prasad, A., & Chandra, S. (2024), *PhiUSIIL Phishing URL Dataset* (UCI ML Repository ID `967`, *Computers & Security*, 136, 103545).
+Desarrollado por **Andersson C.** ([@thelimmp](https://github.com/thelimmp)).  
+Distribuido bajo la licencia [MIT](LICENSE). Fuente del dataset: Prasad, A., & Chandra, S. (2024), *PhiUSIIL Phishing URL Dataset* (UCI ID `967`).
